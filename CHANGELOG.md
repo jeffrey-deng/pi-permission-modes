@@ -6,6 +6,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.0.2] - 2026-12-21
+
 ### Fixed
 - **Background shells on pi 1.8+ on Windows.** The unsandboxed launcher now
   honors `getShellConfig().commandTransport`: a command goes in
