@@ -24,8 +24,8 @@
  * tell the user to pick another model.
  */
 
-import type { AssistantMessage, Context, Model, SimpleStreamOptions, Api } from "@earendil-works/pi-ai";
-import { completeSimple } from "@earendil-works/pi-ai";
+import type { AssistantMessage, Context, Model, SimpleStreamOptions, Api, ProviderHeaders } from "@earendil-works/pi-ai";
+import { completeSimple } from "@earendil-works/pi-ai/compat";
 import { CLASSIFIER_DEFAULTS, type ClassifierConfig } from "../schema.ts";
 import { clip, parseVerdict, REPORT_VERDICT_TOOL, type Verdict } from "./verdict.ts";
 
@@ -69,7 +69,7 @@ export type CompleteFn = (model: Model<Api>, context: Context, options: SimpleSt
 export interface ModelSource {
   current: Model<Api> | undefined;
   find(provider: string, id: string): Model<Api> | undefined;
-  auth(model: Model<Api>): Promise<{ ok: true; apiKey?: string; headers?: Record<string, string> } | { ok: false; error: string }>;
+  auth(model: Model<Api>): Promise<{ ok: true; apiKey?: string; headers?: ProviderHeaders } | { ok: false; error: string }>;
 }
 
 /** `thinking`: characters of reasoning the model produced before answering (0 when it did not reason). */
@@ -155,7 +155,7 @@ export function createClassifier(cfg: ClassifierConfig | undefined, source: Mode
   let off: string | undefined = known && THINKING_OFF_CANDIDATES.includes(known) ? known : undefined;
   let probed = false;
   /** Try each candidate on the prompt that just produced reasoning; adopt the first that works. */
-  const probe = async (context: Context, auth: { apiKey?: string; headers?: Record<string, string> }, thinking: number): Promise<void> => {
+  const probe = async (context: Context, auth: { apiKey?: string; headers?: ProviderHeaders }, thinking: number): Promise<void> => {
     if (!model) return;
     for (const candidate of THINKING_OFF_CANDIDATES) {
       if (candidate === off) continue;

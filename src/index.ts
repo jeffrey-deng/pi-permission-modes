@@ -45,7 +45,7 @@
  *   Linux also needs: bubblewrap, socat, ripgrep
  */
 
-import { Type, type TSchema } from "@earendil-works/pi-ai";
+import { Type, type TSchema } from "typebox";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import * as piSdk from "@earendil-works/pi-coding-agent";
 import { createBashTool, getAgentDir, getShellConfig } from "@earendil-works/pi-coding-agent";
@@ -54,6 +54,7 @@ import { effectiveClassifier, effectiveShells } from "./config-load.ts";
 import { type AdoptedRuntime, killWindowsTree, processViolations } from "./sandbox.ts";
 import { type ExposeEntry, formatEntry, INBOUND_FILE, INBOUND_SOURCE, InboundRouter, inboundPrelude, parseExpose, RELAY_FILE, RELAY_SOURCE, startRelays, withRelay } from "./shells/relay.ts";
 import { describeShell, PROFILE_CHANGED_REASON, readLog, type ShellLaunchArgs, ShellManager, type ShellRecord, STOP_SIGNALS, type StopSignal, tailLines } from "./shells/shells.ts";
+import { shellLaunchPlan } from "./shells/launch.ts";
 import { createShellTools } from "./shells/tools.ts";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { Text } from "@earendil-works/pi-tui";
@@ -1527,7 +1528,21 @@ export default async function (pi: ExtensionAPI) {
         }
       : async ({ command: cmd, cwd, logFd }: ShellLaunchArgs) => {
           const sh = getShellConfig();
-          const child = spawn(sh.shell, [...sh.args, cmd], { cwd, env: hostRunEnv(process.env), detached: process.platform !== "win32", windowsHide: true, stdio: ["ignore", logFd, logFd] });
+          // pi >= 1.8 adds commandTransport and exports the env var name;
+          // older pi lacks both (command appended to args).
+          const envVar = (piSdk as unknown as { SHELL_COMMAND_ENV_VAR?: string }).SHELL_COMMAND_ENV_VAR;
+          const plan = shellLaunchPlan(sh, cmd, hostRunEnv(process.env), envVar);
+          const child = spawn(sh.shell, plan.args, {
+            cwd,
+            env: plan.env,
+            detached: process.platform !== "win32",
+            windowsHide: true,
+            stdio: [plan.stdin === undefined ? "ignore" : "pipe", logFd, logFd],
+          });
+          if (plan.stdin !== undefined) {
+            child.stdin?.on("error", () => {});
+            child.stdin?.end(plan.stdin);
+          }
           child.unref();
           return { child, sandboxed: false };
         };

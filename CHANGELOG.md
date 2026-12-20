@@ -6,6 +6,21 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- **Background shells on pi 1.8+ on Windows.** The unsandboxed launcher now
+  honors `getShellConfig().commandTransport`: a command goes in
+  `SHELL_COMMAND_ENV_VAR` (`env`) or on stdin instead of being appended to
+  `args`, so Git Bash and legacy WSL background shells keep working. pi
+  before 1.8 (`argv`) is unchanged.
+
+### Changed
+- **Development SDK refreshed to pi 1.10.0.** The lockfile now resolves
+  `@earendil-works/pi-coding-agent`, `pi-tui` and `pi-ai` 1.10.0 (was
+  0.78.1). Tool schemas import `Type` from `typebox`, the Auto classifier
+  imports `completeSimple` from `@earendil-works/pi-ai/compat`, and auth
+  headers use `ProviderHeaders`, so `npm run typecheck` passes against the
+  latest SDK.
+
 ## [3.0.1] - 2026-11-23
 
 ### Changed

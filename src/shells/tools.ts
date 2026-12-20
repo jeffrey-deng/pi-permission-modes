@@ -5,7 +5,7 @@
  * already know from other harnesses; the UI side is `/shells`.
  */
 
-import { Type } from "@earendil-works/pi-ai";
+import { Type } from "typebox";
 import type { ToolDefinition } from "@earendil-works/pi-coding-agent";
 import { docRef } from "../docs.ts";
 import { describeShell, READ_CAP_BYTES, type ShellManager, STOP_SIGNALS, type StopSignal } from "./shells.ts";

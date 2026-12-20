@@ -14,7 +14,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { Type } from "@earendil-works/pi-ai";
+import { Type } from "typebox";
 import type { ToolDefinition } from "@earendil-works/pi-coding-agent";
 import { isPlanFile, resolvePlanPath } from "./paths.ts";
 import { type PlanDetails, type Tui, renderPlanResult } from "./plan-render.ts";
